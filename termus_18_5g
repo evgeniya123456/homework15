@@ -1,0 +1,78 @@
+#include <iostream>
+#include <string>
+#include <algorithm>
+
+template <typename T>
+class Array {
+private:
+    T* data;
+    int size;
+
+public:
+    Array(int s) : size(s) {
+        data = new T[size];
+    }
+
+    ~Array() {
+        delete[] data;
+    }
+
+    T& operator[](int index) {
+        return data[index];
+    }
+
+    int getSize() const { return size; }
+
+    static void insertionSortInplace(T* arr, int n) {
+        for (int i = 1; i < n; i++) {
+            T key = arr[i];
+            int j = i - 1;
+            while (j >= 0 && arr[j] > key) {
+                arr[j + 1] = arr[j];
+                j = j - 1;
+            }
+            arr[j + 1] = key;
+        }
+    }
+
+    void sort() {
+        insertionSortInplace(data, size);
+    }
+
+    void print() const {
+        for (int i = 0; i < size; i++) {
+            std::cout << data[i] << " ";
+        }
+        std::cout << std::endl;
+    }
+};
+
+int main() {
+    setlocale(LC_ALL, "Ukrainian");
+
+    int n = 6;
+    Array<int> intArray(n);
+    intArray[0] = 45; intArray[1] = 12; intArray[2] = 89;
+    intArray[3] = 7;  intArray[4] = 33; intArray[5] = 21;
+
+    std::cout << "Початковий масив (int): ";
+    intArray.print();
+
+    intArray.sort(); 
+    std::cout << "Відсортований масив (int): ";
+    intArray.print();
+
+    double rawDoubleArray[] = {3.14, 1.59, 2.65, 0.58, 1.41};
+    int doubleSize = 5;
+
+    std::cout << "\nЗвичайний масив (double) до статичного сортування: ";
+    for(double d : rawDoubleArray) std::cout << d << " ";
+
+    Array<double>::insertionSortInplace(rawDoubleArray, doubleSize);
+
+    std::cout << "\nЗвичайний масив (double) після: ";
+    for(double d : rawDoubleArray) std::cout << d << " ";
+    std::cout << std::endl;
+
+    return 0;
+}

@@ -1,0 +1,102 @@
+#include <iostream>
+#include <vector>
+#include <cmath>
+#include <iomanip>
+#include <functional>
+#include <string>
+
+class Function {
+private:
+    std::function<double(double)> func; 
+    double a, b;                        
+
+public:
+    Function(std::function<double(double)> f, double start, double end) 
+        : func(f), a(start), b(end) {}
+
+    double leftRectangles(int n) const {
+        double h = (b - a) / n;
+        double sum = 0;
+        for (int i = 0; i < n; ++i) {
+            sum += func(a + i * h);
+        }
+        return sum * h;
+    }
+
+    double rightRectangles(int n) const {
+        double h = (b - a) / n;
+        double sum = 0;
+        for (int i = 1; i <= n; ++i) {
+            sum += func(a + i * h);
+        }
+        return sum * h;
+    }
+
+    double midRectangles(int n) const {
+        double h = (b - a) / n;
+        double sum = 0;
+        for (int i = 0; i < n; ++i) {
+            sum += func(a + i * h + h / 2.0);
+        }
+        return sum * h;
+    }
+
+    double trapezoidal(int n) const {
+        double h = (b - a) / n;
+        double sum = (func(a) + func(b)) / 2.0;
+        for (int i = 1; i < n; ++i) {
+            sum += func(a + i * h);
+        }
+        return sum * h;
+    }
+
+    double simpson(int n) const {
+        if (n % 2 != 0) n++; 
+        double h = (b - a) / n;
+        double sum = func(a) + func(b);
+        
+        for (int i = 1; i < n; ++i) {
+            if (i % 2 == 0) sum += 2 * func(a + i * h);
+            else sum += 4 * func(a + i * h);
+        }
+        return (h / 3.0) * sum;
+    }
+
+    void sample(int numSamples) const {
+        if (numSamples <= 1) return;
+        double step = (b - a) / (numSamples - 1);
+
+        std::cout << "\nТаблиця семплювання функції на [" << a << ", " << b << "]:" << std::endl;
+        std::cout << std::setw(15) << "x" << " | " << std::setw(15) << "f(x)" << std::endl;
+        std::cout << std::string(35, '-') << std::endl;
+
+        for (int i = 0; i < numSamples; ++i) {
+            double x = a + i * step;
+            double y = func(x);
+            std::cout << std::setw(15) << std::fixed << std::setprecision(6) << x 
+                      << " | " << std::setw(15) << y << std::endl;
+        }
+    }
+};
+
+int main() {
+    setlocale(LC_ALL, "Ukrainian");
+
+    auto mathExp = [](double x) {
+        return std::cos(x) + std::sqrt(x) + std::log(x);
+    };
+
+    Function myFunc(mathExp, 1.0, 5.0);
+
+    int steps = 100;
+    std::cout << "Чисельне інтегрування (n=" << steps << "):" << std::endl;
+    std::cout << "Ліві прямокутники:   " << myFunc.leftRectangles(steps) << std::endl;
+    std::cout << "Праві прямокутники:  " << myFunc.rightRectangles(steps) << std::endl;
+    std::cout << "Середні прямокутники: " << myFunc.midRectangles(steps) << std::endl;
+    std::cout << "Метод трапецій:      " << myFunc.trapezoidal(steps) << std::endl;
+    std::cout << "Метод Сімпсона:      " << myFunc.simpson(steps) << std::endl;
+
+    myFunc.sample(10);
+
+    return 0;
+}
